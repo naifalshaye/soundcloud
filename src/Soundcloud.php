@@ -2,6 +2,7 @@
 
 namespace Naif\Soundcloud;
 
+use Illuminate\Support\Arr;
 use Laravel\Nova\Fields\Field;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Naif\Soundcloud\Rules\ValidSoundcloudTrack;
@@ -38,18 +39,11 @@ class Soundcloud extends Field
 
     /**
      * Turn the rules given for one attribute into an array of rules.
+     *
+     * A "required|max:10" string is split on "|", the same way Laravel's validator splits it.
      */
     protected static function normalizeRules(mixed $rules): array
     {
-        if ($rules === null || $rules === '') {
-            return [];
-        }
-
-        if (is_string($rules)) {
-            // "required|max:255" style; a regex rule may itself contain "|".
-            return preg_match('/^(not_)?regex:/', $rules) === 1 ? [$rules] : explode('|', $rules);
-        }
-
-        return is_array($rules) ? $rules : [$rules];
+        return is_string($rules) ? explode('|', $rules) : Arr::wrap($rules);
     }
 }

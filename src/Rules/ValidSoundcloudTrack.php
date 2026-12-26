@@ -8,15 +8,27 @@ use Illuminate\Contracts\Validation\ValidationRule;
 /**
  * A SoundCloud track the player can embed: the "user/track_title" part of the
  * SoundCloud link (longer paths such as "user/sets/playlist" or "user/track/s-token"
- * too), or the whole link starting with https://soundcloud.com/.
+ * too), or the whole link as the share button or the browser gives it.
+ *
+ * Keep in step with resources/js/playerUrl.js, which turns every accepted value
+ * into https://soundcloud.com/<path>.
  */
 class ValidSoundcloudTrack implements ValidationRule
 {
     /**
-     * An optional https://soundcloud.com/ followed by at least two path segments made of
-     * letters, digits, "-" and "_". No query string (?...), fragment (#...) or other host.
+     * The characters allowed in a link's ?query and #fragment: URL characters only,
+     * so no whitespace, quotes or angle brackets.
      */
-    public const PATTERN = '~^(?:https://soundcloud\.com/)?[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)+\z~i';
+    private const URL_CHARS = '[A-Za-z0-9._!$&()*+,;=:@/?%\~-]';
+
+    /**
+     * An optional http(s)://soundcloud.com/, www.soundcloud.com/ or m.soundcloud.com/ (any case),
+     * then at least two path segments made of letters, digits, "-" and "_", then an optional
+     * ?query and #fragment. on.soundcloud.com short links and other hosts are not accepted.
+     */
+    public const PATTERN = '~^(?:https?://(?:www\.|m\.)?soundcloud\.com/)?'
+        .'[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)+'
+        .'(?:\?'.self::URL_CHARS.'*)?(?:#'.self::URL_CHARS.'*)?\z~i';
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
@@ -31,7 +43,7 @@ class ValidSoundcloudTrack implements ValidationRule
     }
 
     /**
-     * Determine whether the value is a SoundCloud track path or https://soundcloud.com/ link.
+     * Determine whether the value is a SoundCloud track path or link.
      */
     public static function passes(mixed $value): bool
     {

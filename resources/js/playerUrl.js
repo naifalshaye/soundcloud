@@ -1,20 +1,25 @@
 const SOUNDCLOUD = 'https://soundcloud.com/'
 
+// http(s)://soundcloud.com/, www.soundcloud.com/ or m.soundcloud.com/ in front of the path, in any case.
+const LINK_PREFIX = /^https?:\/\/(?:www\.|m\.)?soundcloud\.com\//i
+
 /**
  * Build the SoundCloud widget URL for a stored "user/track_title" value.
- * A full https://soundcloud.com/... URL is accepted as well. The track URL is
- * encoded, so the stored value cannot add or override widget parameters.
+ * A full SoundCloud link works as well: http or https, soundcloud.com, www. or m.,
+ * with or without the ?query or #fragment the share button adds. The player always
+ * gets https://soundcloud.com/<path>, encoded, so the stored value cannot add or
+ * override widget parameters.
+ *
+ * Keep in step with src/Rules/ValidSoundcloudTrack.php.
  *
  * @returns {string|null}
  */
 export default function playerUrl(value, autoplay = false) {
-  let path = String(value ?? '').trim()
-
-  if (path.toLowerCase().startsWith(SOUNDCLOUD)) {
-    path = path.slice(SOUNDCLOUD.length)
-  }
-
-  path = path.replace(/^\/+/, '')
+  const path = String(value ?? '')
+    .trim()
+    .replace(LINK_PREFIX, '')
+    .split(/[?#]/)[0]
+    .replace(/^\/+/, '')
 
   if (path === '') {
     return null

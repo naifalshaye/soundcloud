@@ -35,14 +35,16 @@ User/Title: louie-zong/hello-world
 
 ### Accepted values
 
-The value is checked when the record is saved. These are accepted:
+The value is checked when the record is saved, and stored as entered. These are accepted:
 
 - `user/track_title`, e.g. `louie-zong/hello-world`
 - a longer path from a SoundCloud url, e.g. a playlist: `louie-zong/sets/playlist_title`
-- the full url starting with `https://soundcloud.com/`, e.g. `https://soundcloud.com/louie-zong/hello-world`
+- the SoundCloud url as the share button or the browser gives it, e.g. `https://soundcloud.com/louie-zong/hello-world?si=...`:
+  `http://` or `https://`, `soundcloud.com`, `www.soundcloud.com` or `m.soundcloud.com`, with or without a `?...` or `#...` part.
+  The player always gets the plain `https://soundcloud.com/user/track_title` url.
 
-Anything else gets a validation error, including urls with a `?...` or `#...` part (remove that part),
-`www.soundcloud.com` or `http://` urls, and `on.soundcloud.com` short links.
+`on.soundcloud.com` short links (shared from the SoundCloud app) are not accepted, because they need a lookup at SoundCloud
+to find the track. Open the short link in a browser and copy the full address instead. Anything else gets a validation error.
 
 The field can be left empty. To make it required, add the rule. The format check stays on when you add your own rules:
 
