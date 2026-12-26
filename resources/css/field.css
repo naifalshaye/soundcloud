@@ -1,0 +1,7 @@
+/* SoundCloud field */
+.soundcloud-player {
+  width: 100%;
+  max-width: 560px;
+  height: 20px;
+  border: 0;
+}

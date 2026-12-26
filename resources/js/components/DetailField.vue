@@ -1,23 +1,28 @@
 <template>
-<table>
-    <tr>
-        <td id="field_name" style="color:#7C858E; width:300px; text-align: left;"></td>
-        <td style="width:560px;">
-            <iframe id="track_name" width="400" height="20" scrolling="no" frameborder="no"
-                    src="">
-            </iframe>
-        </td>
-    </tr>
-</table>
-
+  <PanelItem :index="index" :field="field">
+    <template #value>
+      <iframe
+        v-if="src"
+        class="soundcloud-player"
+        :src="src"
+        :title="field.name"
+        scrolling="no"
+      ></iframe>
+      <span v-else>&mdash;</span>
+    </template>
+  </PanelItem>
 </template>
 
 <script>
+import playerUrl from '../playerUrl'
+
 export default {
-    props: ['resource', 'resourceName', 'resourceId', 'field'],
-    mounted() {
-        document.getElementById('field_name').innerHTML = this.field.name;
-        document.getElementById('track_name').src = 'https://w.soundcloud.com/player/?url=https://soundcloud.com/'+this.field.value+'&color=%23ff5500&auto_play=false&hide_related=false&show_comments=false&show_user=false&show_reposts=false&show_teaser=false';
+  props: ['index', 'resource', 'resourceName', 'resourceId', 'field'],
+
+  computed: {
+    src() {
+      return playerUrl(this.field.value, false)
     },
+  },
 }
 </script>

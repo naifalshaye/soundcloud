@@ -1,63 +1,71 @@
 <template>
-    <default-field :field="field">
-        <template slot="field">
-            <input :id="field.name" type="text"
-                class="w-full form-control form-input form-input-bordered"
-                :class="errorClasses"
-                placeholder="user/track_title"
-                v-model="value"
-                @change="soundCloud()"
-            />
-            <iframe id="track_name" width="100%" height="20" scrolling="no" frameborder="no" allow="autoplay"
-                    src="">
-            </iframe>
+  <DefaultField
+    :field="field"
+    :errors="errors"
+    :show-help-text="showHelpText"
+    :full-width-content="fullWidthContent"
+  >
+    <template #field>
+      <input
+        :id="field.attribute"
+        v-model="value"
+        type="text"
+        class="w-full form-control form-input form-control-bordered form-input-bordered"
+        :class="errorClasses"
+        placeholder="user/track_title"
+        :disabled="isReadonly"
+        @change="preview"
+      />
 
-            <p v-if="hasError" class="my-2 text-danger">
-                {{ firstError }}
-            </p>
-        </template>
-    </default-field>
+      <iframe
+        v-if="src"
+        class="soundcloud-player mt-2"
+        :src="src"
+        :title="field.name"
+        scrolling="no"
+        allow="autoplay"
+      ></iframe>
+    </template>
+  </DefaultField>
 </template>
 
 <script>
 import { FormField, HandlesValidationErrors } from 'laravel-nova'
+import playerUrl from '../playerUrl'
 
 export default {
-    mixins: [FormField, HandlesValidationErrors],
+  mixins: [FormField, HandlesValidationErrors],
 
-    props: ['resourceName', 'resourceId', 'field'],
-    mounted() {
-       if (this.value.length > 0){
-           this.play(false);
-       }
-    },
-    methods: {
-        soundCloud: function() {
-            this.play(true);
-        },
-        play: function (autoplay) {
-            document.getElementById('track_name').src = 'https://w.soundcloud.com/player/?url=https://soundcloud.com/'+this.value+'&color=%23ff5500&auto_play='+autoplay+'&hide_related=false&show_comments=false&show_user=false&show_reposts=false&show_teaser=false';
-        },
-        /*
-         * Set the initial, internal value for the field.
-         */
-        setInitialValue() {
-          this.value = this.field.value || ''
-        },
+  props: ['resourceName', 'resourceId', 'field'],
 
-        /**
-         * Fill the given FormData object with the field's internal value.
-         */
-        fill(formData) {
-          formData.append(this.field.attribute, this.value || '')
-        },
-
-        /**
-         * Update the field's internal value.
-         */
-        handleChange(value) {
-          this.value = value
-        }
+  data() {
+    return {
+      src: null,
     }
+  },
+
+  methods: {
+    /**
+     * Refresh the player when the input changes (not on every keystroke) and start playing.
+     */
+    preview() {
+      this.src = playerUrl(this.value, true)
+    },
+
+    /*
+     * Set the initial, internal value for the field.
+     */
+    setInitialValue() {
+      this.value = this.field.value || ''
+      this.src = playerUrl(this.value, false)
+    },
+
+    /**
+     * Fill the given FormData object with the field's internal value.
+     */
+    fill(formData) {
+      this.fillIfVisible(formData, this.fieldAttribute, this.value || '')
+    },
+  },
 }
 </script>
